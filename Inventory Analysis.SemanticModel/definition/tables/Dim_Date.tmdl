@@ -1,0 +1,85 @@
+/// Date dimension covering Dec-2015 (earliest PO date) through Dec-2016.
+table Dim_Date
+	lineageTag: 820e034d-8356-4e67-8c42-e36512e57fd3
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isUnique
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 1ea14916-53ef-4de9-89d9-3ba24673dd64
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a3bc6a3-d01b-4959-858c-e4aac54243bc
+		summarizeBy: none
+		sourceColumn: Year
+
+	column QuarterNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 23a5f144-963f-4cc0-9664-fb96637c5a9c
+		summarizeBy: none
+		sourceColumn: QuarterNumber
+
+	column Quarter
+		dataType: string
+		lineageTag: bae3b37a-47d1-4e1c-bd59-ebcae44bfdf8
+		summarizeBy: none
+		sourceColumn: Quarter
+		sortByColumn: QuarterNumber
+
+	column MonthNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 28fc9317-bdb9-4523-a0a9-1bb48c332301
+		summarizeBy: none
+		sourceColumn: MonthNumber
+
+	column Month
+		dataType: string
+		lineageTag: 97660e64-d56f-4abf-8011-7fb2a1688729
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: MonthNumber
+
+	column Half
+		dataType: string
+		lineageTag: 00183c88-18a2-4cab-8340-435af3d1c07e
+		summarizeBy: none
+		sourceColumn: Half
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: 5e83bd8e-e363-4e40-8871-90e4b7d95b8b
+		summarizeBy: none
+		sourceColumn: Year Month
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2015, 12, 1),
+				    EndDate = #date(2016, 12, 31),
+				    DayCount = Duration.Days(EndDate - StartDate) + 1,
+				    Dates = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+				    Tbl = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}),
+				    Typed = Table.TransformColumnTypes(Tbl, {{"Date", type date}}),
+				    AddYear = Table.AddColumn(Typed, "Year", each Date.Year([Date]), Int64.Type),
+				    AddQtrNum = Table.AddColumn(AddYear, "QuarterNumber", each Date.QuarterOfYear([Date]), Int64.Type),
+				    AddQtr = Table.AddColumn(AddQtrNum, "Quarter", each "Q" & Text.From(Date.QuarterOfYear([Date])), type text),
+				    AddMonthNum = Table.AddColumn(AddQtr, "MonthNumber", each Date.Month([Date]), Int64.Type),
+				    AddMonthName = Table.AddColumn(AddMonthNum, "Month", each Date.ToText([Date], [Format="MMM", Culture="en-US"]), type text),
+				    AddHalf = Table.AddColumn(AddMonthName, "Half", each if Date.Month([Date]) <= 6 then "H1" else "H2", type text),
+				    AddYM = Table.AddColumn(AddHalf, "Year Month", each Date.ToText([Date], [Format="yyyy-MM", Culture="en-US"]), type text)
+				in
+				    AddYM
+

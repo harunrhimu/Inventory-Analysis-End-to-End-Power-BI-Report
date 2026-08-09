@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Inventory Analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4ea9cdfe-a214-461a-9d33-2eee0857697c"
+  }
+}

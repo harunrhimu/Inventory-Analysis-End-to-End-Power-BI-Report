@@ -1,0 +1,29 @@
+# ---------------------------------------------------------------------------
+# Power BI Desktop local state.
+# localSettings.json carries a DPAPI-encrypted credential blob and the
+# workspace/report/dataset GUIDs of whoever last opened the project.
+# cache.abf is the local model cache and runs to tens of MB.
+# Neither belongs in source control.
+# ---------------------------------------------------------------------------
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/editorSettings.json
+
+# Compiled report. The PBIP project folders are the source of truth.
+*.pbix
+
+# Source data. The CSVs are ~570 MB and four of them exceed GitHub's 100 MB
+# per-file limit. See the README for where to point the SourceFolder parameter.
+*.csv
+archive/
+archive.zip
+
+# Working folders
+_backup/
+_brief/
+_scripts/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+desktop.ini

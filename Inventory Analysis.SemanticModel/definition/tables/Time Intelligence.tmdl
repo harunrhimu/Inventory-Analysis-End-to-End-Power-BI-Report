@@ -1,0 +1,98 @@
+table 'Time Intelligence'
+	lineageTag: 3ddf673a-b03d-404b-ad3f-f0d94d35b6e1
+
+	/// Reusable time-comparison engine. Apply any item to any measure. NOTE: PY/PYTD items are structurally correct but return BLANK on this dataset - the model holds only Dec-2015 to Dec-2016, so there is no prior year. Cards bind to the PM/MoM items. See _brief/layout-port-and-calcgroup-plan.md.
+	calculationGroup
+		precedence: 10
+
+		/// The measure as-is, unmodified.
+		calculationItem Current = SELECTEDMEASURE()
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+		/// Same period last year. DORMANT: returns BLANK until a second year of data exists.
+		calculationItem PY = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( 'Dim_Date'[Date] ) )
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+		/// Current minus prior year. For ratio measures this is a percentage-POINT delta, not a percent change.
+		calculationItem 'PY Var' =
+				VAR __Cur = SELECTEDMEASURE ()
+				VAR __Prior = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( 'Dim_Date'[Date] ) )
+				RETURN
+				    IF ( NOT ISBLANK ( __Cur ) || NOT ISBLANK ( __Prior ), __Cur - __Prior )
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+		/// Percent change vs prior year. ABS() in the denominator so a negative base does not flip the sign of the variance.
+		calculationItem 'PY Var %' =
+				VAR __Cur = SELECTEDMEASURE ()
+				VAR __Prior = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( 'Dim_Date'[Date] ) )
+				RETURN
+				    DIVIDE ( __Cur - __Prior, ABS ( __Prior ) )
+
+			formatStringDefinition = "0.0%;-0.0%;0.0%"
+
+		/// Arrow + percent as text, for the card reference-label badge. BLANK when there is no prior-year value, so the badge disappears rather than showing a fake 0%.
+		calculationItem 'PY Var % Label' =
+				VAR __Cur = SELECTEDMEASURE ()
+				VAR __Prior = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( 'Dim_Date'[Date] ) )
+				VAR __Pct = DIVIDE ( __Cur - __Prior, ABS ( __Prior ) )
+				RETURN
+				    IF (
+				        ISBLANK ( __Pct ),
+				        BLANK (),
+				        IF ( __Pct >= 0, UNICHAR ( 9650 ), UNICHAR ( 9660 ) ) & " " & FORMAT ( ABS ( __Pct ), "0.0%" )
+				    )
+
+		/// Prior month. This is the comparison the KPI cards actually bind to.
+		calculationItem PM = CALCULATE ( SELECTEDMEASURE (), DATEADD ( 'Dim_Date'[Date], -1, MONTH ) )
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+		/// Current minus prior month. For ratio measures this is a percentage-POINT delta.
+		calculationItem 'MoM Var' =
+				VAR __Cur = SELECTEDMEASURE ()
+				VAR __Prior = CALCULATE ( SELECTEDMEASURE (), DATEADD ( 'Dim_Date'[Date], -1, MONTH ) )
+				RETURN
+				    IF ( NOT ISBLANK ( __Cur ) || NOT ISBLANK ( __Prior ), __Cur - __Prior )
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+		/// Percent change vs prior month.
+		calculationItem 'MoM Var %' =
+				VAR __Cur = SELECTEDMEASURE ()
+				VAR __Prior = CALCULATE ( SELECTEDMEASURE (), DATEADD ( 'Dim_Date'[Date], -1, MONTH ) )
+				RETURN
+				    DIVIDE ( __Cur - __Prior, ABS ( __Prior ) )
+
+			formatStringDefinition = "0.0%;-0.0%;0.0%"
+
+		/// Arrow + percent as text for the card badge. BLANK when there is no prior month.
+		calculationItem 'MoM Var % Label' =
+				VAR __Cur = SELECTEDMEASURE ()
+				VAR __Prior = CALCULATE ( SELECTEDMEASURE (), DATEADD ( 'Dim_Date'[Date], -1, MONTH ) )
+				VAR __Pct = DIVIDE ( __Cur - __Prior, ABS ( __Prior ) )
+				RETURN
+				    IF (
+				        ISBLANK ( __Pct ),
+				        BLANK (),
+				        IF ( __Pct >= 0, UNICHAR ( 9650 ), UNICHAR ( 9660 ) ) & " " & FORMAT ( ABS ( __Pct ), "0.0%" )
+				    )
+
+		/// Year to date.
+		calculationItem YTD = TOTALYTD ( SELECTEDMEASURE (), 'Dim_Date'[Date] )
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+		/// Prior year to date. DORMANT: returns BLANK until a second year of data exists.
+		calculationItem PYTD = CALCULATE ( TOTALYTD ( SELECTEDMEASURE (), 'Dim_Date'[Date] ), SAMEPERIODLASTYEAR ( 'Dim_Date'[Date] ) )
+
+			formatStringDefinition = SELECTEDMEASUREFORMATSTRING()
+
+	column Comparison
+		dataType: string
+		lineageTag: cf47519d-bae3-441f-8f73-4f149068f6dd
+
+	partition 'Partition_Time Intelligence' = calculationGroup
+

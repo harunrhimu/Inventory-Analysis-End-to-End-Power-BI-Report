@@ -1,0 +1,69 @@
+relationship Date_Sales
+	fromColumn: Fact_Sales.SalesDate
+	toColumn: Dim_Date.Date
+
+relationship Date_Purchases_Receiving
+	fromColumn: Fact_Purchases.ReceivingDate
+	toColumn: Dim_Date.Date
+
+relationship Date_Purchases_Invoice
+	isActive: false
+	fromColumn: Fact_Purchases.InvoiceDate
+	toColumn: Dim_Date.Date
+
+relationship Date_InvoiceHeader
+	fromColumn: Fact_InvoiceHeader.InvoiceDate
+	toColumn: Dim_Date.Date
+
+relationship Date_Inventory
+	fromColumn: Fact_Inventory.SnapshotDate
+	toColumn: Dim_Date.Date
+
+relationship Product_Sales
+	fromColumn: Fact_Sales.Brand
+	toColumn: Dim_Product.Brand
+
+relationship Product_Purchases
+	fromColumn: Fact_Purchases.Brand
+	toColumn: Dim_Product.Brand
+
+relationship Product_Inventory
+	fromColumn: Fact_Inventory.Brand
+	toColumn: Dim_Product.Brand
+
+relationship Product_StockItem
+	fromColumn: Fact_StockItem.Brand
+	toColumn: Dim_Product.Brand
+
+relationship Store_Sales
+	fromColumn: Fact_Sales.Store
+	toColumn: Dim_Store.Store
+
+relationship Store_Purchases
+	fromColumn: Fact_Purchases.Store
+	toColumn: Dim_Store.Store
+
+relationship Store_Inventory
+	fromColumn: Fact_Inventory.Store
+	toColumn: Dim_Store.Store
+
+relationship Store_StockItem
+	fromColumn: Fact_StockItem.Store
+	toColumn: Dim_Store.Store
+
+relationship Vendor_Sales
+	fromColumn: Fact_Sales.VendorNo
+	toColumn: Dim_Vendor.VendorNumber
+
+relationship Vendor_Purchases
+	fromColumn: Fact_Purchases.VendorNumber
+	toColumn: Dim_Vendor.VendorNumber
+
+relationship Vendor_InvoiceHeader
+	fromColumn: Fact_InvoiceHeader.VendorNumber
+	toColumn: Dim_Vendor.VendorNumber
+
+relationship Vendor_StockItem
+	fromColumn: Fact_StockItem.VendorNumber
+	toColumn: Dim_Vendor.VendorNumber
+

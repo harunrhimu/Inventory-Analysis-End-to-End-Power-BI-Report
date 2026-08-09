@@ -1,0 +1,72 @@
+/// Product dimension keyed on Brand. Sourced from the Dec-2017 purchase price list; PurchasePrice is the basis for COGS and is therefore an approximation when applied to 2016 sales.
+table Dim_Product
+	lineageTag: 605c2a1a-5ed8-4806-bb44-ba1edd54f2e0
+
+	column Brand
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 7f329914-f156-4e63-922f-fc4af3732190
+		summarizeBy: none
+		sourceColumn: Brand
+
+	column 'Brand Name'
+		dataType: string
+		lineageTag: f10dcf3e-e9f8-4761-bfbe-11e21e8f3015
+		summarizeBy: none
+		sourceColumn: Description
+
+	column Size
+		dataType: string
+		lineageTag: 17a125ca-bcd9-448a-8ca0-df1c185e726a
+		summarizeBy: none
+		sourceColumn: Size
+
+	column Volume
+		dataType: string
+		lineageTag: 2bec3de8-6952-4ad9-8bad-0345a5c72ff8
+		summarizeBy: none
+		sourceColumn: Volume
+
+	column 'Product Class'
+		dataType: string
+		lineageTag: 7848c5fb-c8e6-4446-8840-e8b4c5e3ad82
+		summarizeBy: none
+		sourceColumn: Product Class
+
+	column 'Retail Price'
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 0b7eb499-b6d2-4c2e-b064-0b2c8b4ae219
+		summarizeBy: none
+		sourceColumn: Price
+
+	column 'Purchase Price'
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 775c6870-a82e-4163-9910-81290a9d695b
+		summarizeBy: none
+		sourceColumn: PurchasePrice
+
+	column VendorNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 24b7d7a7-82c2-4e8d-a093-c0d78508887f
+		summarizeBy: none
+		sourceColumn: VendorNumber
+
+	partition Dim_Product = m
+		mode: import
+		source =
+				let
+				    Src = Csv.Document(File.Contents(SourceFolder & "\2017PurchasePricesDec.csv"), [Delimiter=",", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.Csv]),
+				    Hdr = Table.PromoteHeaders(Src, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Hdr, {{"Brand", Int64.Type}, {"Description", type text}, {"Price", type number}, {"Size", type text}, {"Volume", type text}, {"Classification", Int64.Type}, {"PurchasePrice", type number}, {"VendorNumber", Int64.Type}, {"VendorName", type text}}),
+				    Dedup = Table.Distinct(Typed, {"Brand"}),
+				    ClassName = Table.AddColumn(Dedup, "Product Class", each if [Classification] = 1 then "Spirits" else "Wine", type text),
+				    Clean = Table.RemoveColumns(ClassName, {"VendorName", "Classification"})
+				in
+				    Clean
+

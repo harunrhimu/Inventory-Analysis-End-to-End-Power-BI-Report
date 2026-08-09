@@ -1,0 +1,92 @@
+/// Vendor invoice headers (5,543 rows). Retained only as the source of Freight, which does not exist at line level.
+table Fact_InvoiceHeader
+	lineageTag: 8ffd5e91-e35d-4ca1-b98e-1291158d4f12
+
+	column VendorNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 71863081-6b2e-488f-bfb3-76dead7baa21
+		summarizeBy: none
+		sourceColumn: VendorNumber
+
+	column InvoiceDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 238e03e9-48fa-4108-95bb-f47d5a98f198
+		summarizeBy: none
+		sourceColumn: InvoiceDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PONumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d1c494f6-b86e-422d-8c12-95b517bb6813
+		summarizeBy: none
+		sourceColumn: PONumber
+
+	column PODate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: f83afc5d-1899-4201-8d33-259c3667ded8
+		summarizeBy: none
+		sourceColumn: PODate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PayDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 2e6c9706-11ae-40b2-9263-26345fa870fb
+		summarizeBy: none
+		sourceColumn: PayDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Quantity
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: b26f4840-6b39-4c66-8b54-1f578138854d
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+	column Dollars
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: a976e0a1-822a-44d2-bba2-fc004c92fb2b
+		summarizeBy: sum
+		sourceColumn: Dollars
+
+	column Freight
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: ac16ed33-3428-45ed-8fc6-4d938b11cfea
+		summarizeBy: sum
+		sourceColumn: Freight
+
+	column Approval
+		dataType: string
+		isHidden
+		lineageTag: 4b1d8879-a80f-4e88-a3d4-49be7aefbcba
+		summarizeBy: none
+		sourceColumn: Approval
+
+	partition Fact_InvoiceHeader = m
+		mode: import
+		source =
+				let
+				    Src = Csv.Document(File.Contents(SourceFolder & "\InvoicePurchases12312016.csv"), [Delimiter=",", Columns=10, Encoding=1252, QuoteStyle=QuoteStyle.Csv]),
+				    Hdr = Table.PromoteHeaders(Src, [PromoteAllScalars=true]),
+				    Trimmed = Table.RemoveColumns(Hdr, {"VendorName"}),
+				    Typed = Table.TransformColumnTypes(Trimmed, {{"VendorNumber", Int64.Type}, {"InvoiceDate", type date}, {"PONumber", Int64.Type}, {"PODate", type date}, {"PayDate", type date}, {"Quantity", Int64.Type}, {"Dollars", type number}, {"Freight", type number}, {"Approval", type text}}, "en-US")
+				in
+				    Typed
+

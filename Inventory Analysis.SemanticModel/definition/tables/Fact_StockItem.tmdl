@@ -1,0 +1,248 @@
+/// Pre-aggregated SKU-at-store fact (~276k rows), one row per InventoryId. The key spine is the UNION of the opening snapshot, the closing snapshot and the purchase ledger - 32,906 SKU-stores were bought and fully depleted during 2016 and have no closing row, so keying off the closing snapshot alone dropped them and hid ~50k genuine stockouts. Carries the full-year 2016 position: beginning/ending units and value, units received, implied depletion, days of supply, and the dead/overstock/stockout flags. Movement is derived from the INVENTORY IDENTITY (opening + received - closing), not from the sales file, which covers only January - see the ImpliedUnitsDepleted description. Deliberately NOT related to the Date dimension: these are annual, whole-period facts, so filtering them by a date slicer would be meaningless.
+table Fact_StockItem
+	lineageTag: aee7bd1a-7a67-4057-9692-b0813aef748b
+
+	column InventoryId
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: eeb1e5cb-bca8-4cf3-bd26-006d5e2197ff
+		summarizeBy: none
+		sourceColumn: InventoryId
+
+	column Store
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a35095c8-1875-441c-a88e-907d3c5550b8
+		summarizeBy: none
+		sourceColumn: Store
+
+	column Brand
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 42284408-b9f3-4bfe-a146-080d592558fd
+		summarizeBy: none
+		sourceColumn: Brand
+
+	column VendorNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 383b0dfc-7342-4f95-9dc3-e7225f7f3ba9
+		summarizeBy: none
+		sourceColumn: VendorNumber
+
+	column EndOnHand
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 2bc2d43d-c695-4543-9c4a-8c505a943676
+		summarizeBy: sum
+		sourceColumn: EndOnHand
+
+	column BegOnHand
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 2fdc0dde-40b0-4588-92ca-b3fbdc59e11d
+		summarizeBy: sum
+		sourceColumn: BegOnHand
+
+	column Price
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 2168ed2f-7a6e-4fdc-8672-2f4e8ec98da0
+		summarizeBy: none
+		sourceColumn: Price
+
+	/// JANUARY 2016 ONLY. The source sales file is truncated at the Excel row ceiling and covers 1-31 Jan in full, plus 11 of 79 stores in February (which the Sales partition filters out). Never use this for a full-year figure - use ImpliedUnitsDepleted.
+	column UnitsSold
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 1a6b8a8a-fe67-4e7e-b44c-1de5e37b5f6c
+		summarizeBy: sum
+		sourceColumn: UnitsSold
+
+	/// JANUARY 2016 ONLY - see UnitsSold.
+	column SalesDollars
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 4fba8ddd-5129-4d4e-a788-cd9177f5524f
+		summarizeBy: sum
+		sourceColumn: SalesDollars
+
+	column UnitsPurchased
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: f468edae-900e-4be4-ac6a-2d5607fac2c9
+		summarizeBy: sum
+		sourceColumn: UnitsPurchased
+
+	column EndInventoryValue
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 3c446392-aa6d-4501-b0ff-7b7ef13ae219
+		summarizeBy: sum
+		sourceColumn: EndInventoryValue
+
+	column BegInventoryValue
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: f3fdbaef-5aba-417c-a38c-a268b11bf51d
+		summarizeBy: sum
+		sourceColumn: BegInventoryValue
+
+	column DaysOfSupply
+		dataType: double
+		isHidden
+		formatString: #,0.0
+		lineageTag: 231d8787-6ffe-419e-ab0a-16a441eba1ac
+		summarizeBy: none
+		sourceColumn: DaysOfSupply
+
+	column IsDeadStock
+		dataType: boolean
+		isHidden
+		lineageTag: 4db2c92f-6b60-4856-914c-19c07a969d31
+		summarizeBy: none
+		sourceColumn: IsDeadStock
+
+	column IsOverstock
+		dataType: boolean
+		isHidden
+		lineageTag: 86d80635-4ceb-4780-ac46-37045439fd7c
+		summarizeBy: none
+		sourceColumn: IsOverstock
+
+	column IsStockout
+		dataType: boolean
+		isHidden
+		lineageTag: 464b4532-5284-4ec3-8264-0f0939d2c0e9
+		summarizeBy: none
+		sourceColumn: IsStockout
+
+	column SupplyBandSort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1d02c486-3340-4e29-af58-4e5f25e74d02
+		summarizeBy: none
+		sourceColumn: SupplyBandSort
+
+	column 'Supply Band'
+		dataType: string
+		lineageTag: dd4f424f-eede-43a6-9567-c6bb67e871ff
+		summarizeBy: none
+		sourceColumn: SupplyBand
+		sortByColumn: SupplyBandSort
+
+	/// Purchase dollars received against this SKU-store during 2016. Complete data.
+	column PurchaseDollars
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 9c1a4f30-7b52-4e18-9d64-2af5b0e7c118
+		summarizeBy: sum
+		sourceColumn: PurchaseDollars
+
+	/// Units that left the shelf in 2016, from the inventory identity: opening + received - closing. This is the full-year movement measure and it never touches the truncated sales file. It absorbs shrinkage, wastage and adjustments as well as sales, so it is DEPLETION, not units sold. Floored at zero.
+	column ImpliedUnitsDepleted
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 3e77c2a1-06bd-4c95-8f1a-b4d2e9038a67
+		summarizeBy: sum
+		sourceColumn: ImpliedUnitsDepleted
+
+	/// Cost of goods depleted in 2016 at this SKU-store: opening value + purchase dollars - closing value. The textbook COGS identity, computed at row grain so it aggregates correctly by store, vendor, product and class.
+	column ImpliedCOGS
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 5b0e93d7-c284-41ab-a7f6-1c6d8e45092b
+		summarizeBy: sum
+		sourceColumn: ImpliedCOGS
+
+	partition Fact_StockItem = m
+		mode: import
+		source =
+				let
+				    Inv = InventorySource,
+				    BegRows = Table.SelectRows(Inv, each [SnapshotType] = "Beginning"),
+				    BegSel = Table.RenameColumns(Table.SelectColumns(BegRows, {"InventoryId", "onHand", "Price"}), {{"onHand", "BegOnHand"}, {"Price", "BegPrice"}}),
+				    EndRows = Table.SelectRows(Inv, each [SnapshotType] = "Ending"),
+				    EndSel = Table.RenameColumns(Table.SelectColumns(EndRows, {"InventoryId", "onHand", "Price"}), {{"onHand", "EndOnHand"}, {"Price", "EndPrice"}}),
+				    SalesSrc = Csv.Document(File.Contents(SourceFolder & "\SalesFINAL12312016.csv"), [Delimiter=",", Columns=14, Encoding=1252, QuoteStyle=QuoteStyle.Csv]),
+				    SalesHdr = Table.PromoteHeaders(SalesSrc, [PromoteAllScalars=true]),
+				    SalesTyp = Table.TransformColumnTypes(Table.SelectColumns(SalesHdr, {"InventoryId", "SalesQuantity", "SalesDollars", "SalesDate"}), {{"InventoryId", type text}, {"SalesQuantity", Int64.Type}, {"SalesDollars", type number}, {"SalesDate", type date}}),
+				    // January only - matches the Sales table partition. See the UnitsSold column description.
+				    SalesJan = Table.SelectRows(SalesTyp, each Date.Year([SalesDate]) = 2016 and Date.Month([SalesDate]) = 1),
+				    SalesAgg = Table.Group(SalesJan, {"InventoryId"}, {{"UnitsSold", each List.Sum([SalesQuantity]), Int64.Type}, {"SalesDollars", each List.Sum([SalesDollars]), type number}}),
+				    PurSrc = Csv.Document(File.Contents(SourceFolder & "\PurchasesFINAL12312016.csv"), [Delimiter=",", Columns=16, Encoding=1252, QuoteStyle=QuoteStyle.Csv]),
+				    PurHdr = Table.PromoteHeaders(PurSrc, [PromoteAllScalars=true]),
+				    PurTyp = Table.TransformColumnTypes(Table.SelectColumns(PurHdr, {"InventoryId", "Store", "Brand", "Quantity", "Dollars"}), {{"InventoryId", type text}, {"Store", Int64.Type}, {"Brand", Int64.Type}, {"Quantity", Int64.Type}, {"Dollars", type number}}),
+				    PurAgg = Table.Group(PurTyp, {"InventoryId"}, {{"UnitsPurchased", each List.Sum([Quantity]), Int64.Type}, {"PurchaseDollars", each List.Sum([Dollars]), type number}}),
+				    PriceSrc = Csv.Document(File.Contents(SourceFolder & "\2017PurchasePricesDec.csv"), [Delimiter=",", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.Csv]),
+				    PriceHdr = Table.PromoteHeaders(PriceSrc, [PromoteAllScalars=true]),
+				    PriceTyp = Table.TransformColumnTypes(Table.SelectColumns(PriceHdr, {"Brand", "VendorNumber", "Price"}), {{"Brand", Int64.Type}, {"VendorNumber", Int64.Type}, {"Price", type number}}),
+				    PriceDedup = Table.RenameColumns(Table.Distinct(PriceTyp, {"Brand"}), {{"Price", "ListPrice"}}),
+				    // ---- key spine: the union of every SKU-store seen in ANY source, not just the closing
+				    // snapshot. 32,906 SKU-stores were purchased during 2016 and fully depleted before 31 Dec,
+				    // so they have no closing row. Starting from EndInv alone dropped them, losing $13.7M of
+				    // COGS and - worse - hiding the true stockouts, since a SKU that sells out entirely has no
+				    // closing row at all rather than a closing row of zero.
+				    KeyEnd = Table.SelectColumns(EndRows, {"InventoryId", "Store", "Brand"}),
+				    KeyBeg = Table.SelectColumns(BegRows, {"InventoryId", "Store", "Brand"}),
+				    KeyPur = Table.SelectColumns(PurTyp, {"InventoryId", "Store", "Brand"}),
+				    Keys = Table.Distinct(Table.Combine({KeyEnd, KeyBeg, KeyPur}), {"InventoryId"}),
+				    J0 = Table.ExpandTableColumn(Table.NestedJoin(Keys, {"InventoryId"}, EndSel, {"InventoryId"}, "e", JoinKind.LeftOuter), "e", {"EndOnHand", "EndPrice"}),
+				    J1 = Table.ExpandTableColumn(Table.NestedJoin(J0, {"InventoryId"}, BegSel, {"InventoryId"}, "b", JoinKind.LeftOuter), "b", {"BegOnHand", "BegPrice"}),
+				    J2 = Table.ExpandTableColumn(Table.NestedJoin(J1, {"InventoryId"}, SalesAgg, {"InventoryId"}, "s", JoinKind.LeftOuter), "s", {"UnitsSold", "SalesDollars"}),
+				    J3 = Table.ExpandTableColumn(Table.NestedJoin(J2, {"InventoryId"}, PurAgg, {"InventoryId"}, "p", JoinKind.LeftOuter), "p", {"UnitsPurchased", "PurchaseDollars"}),
+				    J4 = Table.ExpandTableColumn(Table.NestedJoin(J3, {"Brand"}, PriceDedup, {"Brand"}, "v", JoinKind.LeftOuter), "v", {"VendorNumber", "ListPrice"}),
+				    Zeroed = Table.ReplaceValue(J4, null, 0, Replacer.ReplaceValue, {"EndOnHand", "BegOnHand", "UnitsSold", "SalesDollars", "UnitsPurchased", "PurchaseDollars"}),
+				    // unit price: closing snapshot first, then opening, then the list price. A SKU that fully
+				    // depleted has no closing price, so without the fallback its opening stock would value at zero.
+				    Filled = Table.AddColumn(Zeroed, "Price", each if [EndPrice] <> null then [EndPrice] else if [BegPrice] <> null then [BegPrice] else if [ListPrice] <> null then [ListPrice] else 0, type number),
+				    EndVal = Table.AddColumn(Filled, "EndInventoryValue", each [EndOnHand] * [Price], type number),
+				    BegVal = Table.AddColumn(EndVal, "BegInventoryValue", each [BegOnHand] * [Price], type number),
+				    // ---- inventory identity: units that left the shelf across the whole of 2016.
+				    // opening + received - closing. Complete-data only: it never touches the
+				    // truncated sales file. Floored at 0 - a handful of SKUs close higher than
+				    // opening + receipts (source noise), which would otherwise read as negative movement.
+				    Implied = Table.AddColumn(BegVal, "ImpliedUnitsDepleted",
+				        each let r = [BegOnHand] + [UnitsPurchased] - [EndOnHand] in if r < 0 then 0 else r, Int64.Type),
+				    ImpCOGS = Table.AddColumn(Implied, "ImpliedCOGS", each [BegInventoryValue] + [PurchaseDollars] - [EndInventoryValue], type number),
+				    DOS = Table.AddColumn(ImpCOGS, "DaysOfSupply", each if [ImpliedUnitsDepleted] <= 0 then null else [EndOnHand] * 365 / [ImpliedUnitsDepleted], type number),
+				    Dead = Table.AddColumn(DOS, "IsDeadStock", each [EndOnHand] > 0 and [ImpliedUnitsDepleted] = 0, type logical),
+				    Over = Table.AddColumn(Dead, "IsOverstock", each [ImpliedUnitsDepleted] > 0 and [DaysOfSupply] > 180, type logical),
+				    Out = Table.AddColumn(Over, "IsStockout", each [EndOnHand] = 0 and [ImpliedUnitsDepleted] > 0, type logical),
+				    Band = Table.AddColumn(Out, "SupplyBand", each
+				        if [EndOnHand] = 0 then "Out of stock"
+				        else if [ImpliedUnitsDepleted] = 0 then "No movement (dead)"
+				        else if [DaysOfSupply] <= 30 then "0-30 days"
+				        else if [DaysOfSupply] <= 90 then "31-90 days"
+				        else if [DaysOfSupply] <= 180 then "91-180 days"
+				        else if [DaysOfSupply] <= 365 then "181-365 days"
+				        else "365+ days", type text),
+				    BandSort = Table.AddColumn(Band, "SupplyBandSort", each
+				        if [SupplyBand] = "Out of stock" then 0
+				        else if [SupplyBand] = "0-30 days" then 1
+				        else if [SupplyBand] = "31-90 days" then 2
+				        else if [SupplyBand] = "91-180 days" then 3
+				        else if [SupplyBand] = "181-365 days" then 4
+				        else if [SupplyBand] = "365+ days" then 5
+				        else 6, Int64.Type),
+				    // drop the price-resolution helpers so they do not surface as model columns
+				    Clean = Table.RemoveColumns(BandSort, {"EndPrice", "BegPrice", "ListPrice"})
+				in
+				    Clean
+

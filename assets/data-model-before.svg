@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 492" width="100%" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="1200" height="492" fill="#F4F5F7"/>
+
+  <text x="24" y="32" font-size="21" font-weight="700" fill="#205072">The model before the rebuild</text>
+  <text x="24" y="56" font-size="13" fill="#5C6670">Read out of the pre-rebuild project backup. Two real tables, four auto-generated date tables, three relationships — none of them to a dimension.</text>
+
+  <!-- auto date tables -->
+  <g>
+    <rect x="24" y="80" width="230" height="86" rx="15" fill="#FFFFFF" stroke="#D64550" stroke-width="1" stroke-dasharray="6 5"/>
+    <text x="44" y="106" font-size="12" font-weight="700" fill="#D64550">LocalDateTable_18055730…</text>
+    <text x="44" y="126" font-size="11" fill="#5C6670">auto-generated · hidden</text>
+    <text x="44" y="143" font-size="11" fill="#5C6670">one per date column, created</text>
+    <text x="44" y="158" font-size="11" fill="#5C6670">and maintained by Desktop</text>
+
+    <rect x="270" y="80" width="230" height="86" rx="15" fill="#FFFFFF" stroke="#D64550" stroke-width="1" stroke-dasharray="6 5"/>
+    <text x="290" y="106" font-size="12" font-weight="700" fill="#D64550">LocalDateTable_907ab531…</text>
+    <text x="290" y="126" font-size="11" fill="#5C6670">auto-generated · hidden</text>
+
+    <rect x="516" y="80" width="230" height="86" rx="15" fill="#FFFFFF" stroke="#D64550" stroke-width="1" stroke-dasharray="6 5"/>
+    <text x="536" y="106" font-size="12" font-weight="700" fill="#D64550">LocalDateTable_bca8f904…</text>
+    <text x="536" y="126" font-size="11" fill="#5C6670">auto-generated · hidden</text>
+
+    <rect x="762" y="80" width="230" height="86" rx="15" fill="#FFFFFF" stroke="#D64550" stroke-width="1" stroke-dasharray="6 5"/>
+    <text x="782" y="106" font-size="12" font-weight="700" fill="#D64550">DateTableTemplate_708c…</text>
+    <text x="782" y="126" font-size="11" fill="#5C6670">auto-generated · hidden</text>
+  </g>
+
+  <text x="1012" y="112" font-size="12" font-weight="700" fill="#D64550">4 date tables,</text>
+  <text x="1012" y="130" font-size="12" font-weight="700" fill="#D64550">no date dimension</text>
+  <text x="1012" y="150" font-size="11" fill="#5C6670">Nothing could be compared</text>
+  <text x="1012" y="165" font-size="11" fill="#5C6670">across two facts by date.</text>
+
+  <!-- relationships -->
+  <g stroke="#D64550" stroke-width="2" fill="none" opacity="0.7">
+    <path d="M100 172 C100 210, 180 230, 180 268"/>
+    <path d="M340 172 C340 210, 260 230, 260 268"/>
+    <path d="M600 172 C600 210, 700 230, 700 268"/>
+  </g>
+
+  <!-- real tables -->
+  <rect x="24" y="268" width="440" height="150" rx="15" fill="#FFFFFF" stroke="#D9DEE3" stroke-width="1"/>
+  <rect x="24" y="268" width="440" height="4" rx="2" fill="#D64550"/>
+  <text x="44" y="298" font-size="14" font-weight="700" fill="#205072">Inventory</text>
+  <text x="44" y="318" font-size="12" fill="#252423">431,018 rows — opening and closing snapshots appended</text>
+  <text x="44" y="340" font-size="11" fill="#D64550" font-weight="600">Date is a text column</text>
+  <text x="44" y="356" font-size="11" fill="#5C6670">built by concatenating startDate and endDate, so it could</text>
+  <text x="44" y="371" font-size="11" fill="#5C6670">not join anything. The one date slicer filtered strings.</text>
+  <text x="44" y="393" font-size="11" fill="#5C6670">City, Description and Size sat on the fact — no dimensions</text>
+  <text x="44" y="408" font-size="11" fill="#5C6670">existed for product, store or vendor.</text>
+
+  <rect x="490" y="268" width="440" height="150" rx="15" fill="#FFFFFF" stroke="#D9DEE3" stroke-width="1"/>
+  <rect x="490" y="268" width="440" height="4" rx="2" fill="#D64550"/>
+  <text x="510" y="298" font-size="14" font-weight="700" fill="#205072">Purchase</text>
+  <text x="510" y="318" font-size="12" fill="#252423">5,543 rows — invoice headers, not purchase lines</text>
+  <text x="510" y="340" font-size="11" fill="#D64550" font-weight="600">$321,900,766 of spend, attributable to nothing</text>
+  <text x="510" y="356" font-size="11" fill="#5C6670">Headers carry a vendor and a total but no product and no</text>
+  <text x="510" y="371" font-size="11" fill="#5C6670">store, so purchases could not be broken down at all.</text>
+  <text x="510" y="393" font-size="11" fill="#D64550" font-weight="600">SalesFINAL and PurchasesFINAL were never loaded.</text>
+  <text x="510" y="408" font-size="11" fill="#5C6670">3.3M rows of transactional detail sat unused on disk.</text>
+
+  <rect x="956" y="268" width="220" height="150" rx="15" fill="#FFFFFF" stroke="#D9DEE3" stroke-width="1"/>
+  <rect x="956" y="268" width="220" height="4" rx="2" fill="#5C6670"/>
+  <text x="976" y="298" font-size="14" font-weight="700" fill="#205072">_Measure</text>
+  <text x="976" y="318" font-size="12" fill="#252423">7 measures</text>
+  <text x="976" y="340" font-size="11" fill="#5C6670">Total On Hand · Inventory Value</text>
+  <text x="976" y="355" font-size="11" fill="#5C6670">Total Purchases · Total Price</text>
+  <text x="976" y="370" font-size="11" fill="#5C6670">Inventory Turnover</text>
+  <text x="976" y="385" font-size="11" fill="#5C6670">Days Sales of Inventory</text>
+  <text x="976" y="400" font-size="11" fill="#5C6670">Report Date Range</text>
+
+  <text x="24" y="450" font-size="12" fill="#252423"><tspan font-weight="700" fill="#D64550">The consequence:</tspan> with no conformed date, no product, store or vendor dimension, and purchases at header grain, the only question</text>
+  <text x="24" y="470" font-size="12" fill="#252423">this model could answer was &quot;how many units are on the shelf&quot; — and it answered even that with both snapshots added together.</text>
+</svg>

@@ -1,0 +1,69 @@
+/// Inventory snapshot fact. Two rows per SKU-store: the 2016-01-01 Beginning snapshot and the 2016-12-31 Ending snapshot.
+table Fact_Inventory
+	lineageTag: 7cca7635-e527-4971-bd6d-eecbe4ebfa9b
+
+	column InventoryId
+		dataType: string
+		isHidden
+		lineageTag: 3e8aee77-fb99-4600-9788-7d8c080beb64
+		summarizeBy: none
+		sourceColumn: InventoryId
+
+	column Store
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 41848a6d-0b7c-4b1e-9ddc-be4c60abaf14
+		summarizeBy: none
+		sourceColumn: Store
+
+	column Brand
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bfaf66a2-865f-49af-a79d-a6cb29883b43
+		summarizeBy: none
+		sourceColumn: Brand
+
+	column onHand
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: acb97cc8-ed8f-4799-900f-53e78af36d58
+		summarizeBy: sum
+		sourceColumn: onHand
+
+	column Price
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: db434019-7e20-4d5d-b2b4-b4f29a90778a
+		summarizeBy: none
+		sourceColumn: Price
+
+	column SnapshotDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: e19d025b-7d01-40dc-82cf-adb7519156f4
+		summarizeBy: none
+		sourceColumn: SnapshotDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SnapshotType
+		dataType: string
+		isHidden
+		lineageTag: 1e811184-d23b-42e8-b6c9-f9bbf718f50d
+		summarizeBy: none
+		sourceColumn: SnapshotType
+
+	partition Fact_Inventory = m
+		mode: import
+		source =
+				let
+				    Src = InventorySource,
+				    Clean = Table.RemoveColumns(Src, {"City", "Description", "Size"})
+				in
+				    Clean
+

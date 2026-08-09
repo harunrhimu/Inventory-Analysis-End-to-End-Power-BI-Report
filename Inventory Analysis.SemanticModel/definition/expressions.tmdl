@@ -1,0 +1,30 @@
+/// Folder containing the inventory CSV source files.
+expression SourceFolder = "H:\Data Analyst\inventory Dataset" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3ac1f0aa-2f31-4a2f-9f37-9dbb4e2c9d41
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+/// Combined beginning + ending inventory snapshots with a real SnapshotDate and SnapshotType. Shared by the Inventory, Store and StockItem tables.
+expression InventorySource =
+		let
+		    BegSrc = Csv.Document(File.Contents(SourceFolder & "\BegInvFINAL12312016.csv"), [Delimiter=",", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.Csv]),
+		    BegHdr = Table.PromoteHeaders(BegSrc, [PromoteAllScalars=true]),
+		    BegTyp = Table.TransformColumnTypes(BegHdr, {{"InventoryId", type text}, {"Store", Int64.Type}, {"City", type text}, {"Brand", Int64.Type}, {"Description", type text}, {"Size", type text}, {"onHand", Int64.Type}, {"Price", type number}, {"startDate", type date}}),
+		    BegRen = Table.RenameColumns(BegTyp, {{"startDate", "SnapshotDate"}}),
+		    BegTag = Table.AddColumn(BegRen, "SnapshotType", each "Beginning", type text),
+		    EndSrc = Csv.Document(File.Contents(SourceFolder & "\EndInvFINAL12312016.csv"), [Delimiter=",", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.Csv]),
+		    EndHdr = Table.PromoteHeaders(EndSrc, [PromoteAllScalars=true]),
+		    EndTyp = Table.TransformColumnTypes(EndHdr, {{"InventoryId", type text}, {"Store", Int64.Type}, {"City", type text}, {"Brand", Int64.Type}, {"Description", type text}, {"Size", type text}, {"onHand", Int64.Type}, {"Price", type number}, {"endDate", type date}}),
+		    EndRen = Table.RenameColumns(EndTyp, {{"endDate", "SnapshotDate"}}),
+		    EndTag = Table.AddColumn(EndRen, "SnapshotType", each "Ending", type text),
+		    Combined = Table.Combine({BegTag, EndTag})
+		in
+		    Combined
+	lineageTag: 39c78a5c-9517-4ee4-9b55-57327729640c
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

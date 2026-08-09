@@ -1,0 +1,92 @@
+/// Sales fact, JANUARY 2016 ONLY (~938k rows after filtering). The source file is truncated at exactly 1,048,575 data rows - the Excel row ceiling. Verified coverage: January complete (31/31 days, 79/79 stores); February holds only 11 of 79 stores; March-December absent entirely. The partition therefore keeps January and discards the biased February fragment. Every measure built on this table is a ONE-MONTH figure and must be labelled as such on the report. Full-year movement comes from Fact_StockItem[ImpliedUnitsDepleted] instead.
+table Fact_Sales
+	lineageTag: a4e7f86f-ae82-405d-a4a4-444823e78954
+
+	column InventoryId
+		dataType: string
+		isHidden
+		lineageTag: 8eae9bc4-d7b1-45e0-808c-57131ec4b37f
+		summarizeBy: none
+		sourceColumn: InventoryId
+
+	column Store
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 24e0f615-ecfc-4c61-8869-5547a0324322
+		summarizeBy: none
+		sourceColumn: Store
+
+	column Brand
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 73568225-dc5a-4fb9-a857-dd344bc4b209
+		summarizeBy: none
+		sourceColumn: Brand
+
+	column SalesQuantity
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 5617d6f2-b9c6-4cd9-bfff-8ece445911cd
+		summarizeBy: sum
+		sourceColumn: SalesQuantity
+
+	column SalesDollars
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 42c4f736-6ea7-49a9-92c8-569e440373d0
+		summarizeBy: sum
+		sourceColumn: SalesDollars
+
+	column SalesPrice
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 50b35499-ccde-4ad6-af22-3073942b59ca
+		summarizeBy: none
+		sourceColumn: SalesPrice
+
+	column SalesDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 8ac23938-5947-4383-926d-09e50b1c1ee4
+		summarizeBy: none
+		sourceColumn: SalesDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ExciseTax
+		dataType: double
+		isHidden
+		lineageTag: e5d488b3-fa8e-410d-86f5-5589484cf65f
+		summarizeBy: sum
+		sourceColumn: ExciseTax
+
+	column VendorNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5f611073-0bcc-4d93-b3fd-076efda041ea
+		summarizeBy: none
+		sourceColumn: VendorNo
+
+	partition Fact_Sales = m
+		mode: import
+		source =
+				let
+				    Src = Csv.Document(File.Contents(SourceFolder & "\SalesFINAL12312016.csv"), [Delimiter=",", Columns=14, Encoding=1252, QuoteStyle=QuoteStyle.Csv]),
+				    Hdr = Table.PromoteHeaders(Src, [PromoteAllScalars=true]),
+				    Trimmed = Table.RemoveColumns(Hdr, {"Description", "Size", "Volume", "Classification", "VendorName"}),
+				    Typed = Table.TransformColumnTypes(Trimmed, {{"InventoryId", type text}, {"Store", Int64.Type}, {"Brand", Int64.Type}, {"SalesQuantity", Int64.Type}, {"SalesDollars", type number}, {"SalesPrice", type number}, {"SalesDate", type date}, {"ExciseTax", type number}, {"VendorNo", Int64.Type}}, "en-US"),
+				    // The source file is truncated at the Excel row ceiling (1,048,575 rows). January is
+				    // complete - 31 days, all 79 stores - but February holds only 11 of 79 stores, so any
+				    // store or vendor comparison including it is silently biased. Restrict to January and
+				    // treat every sales-derived measure as a single-month figure.
+				    JanuaryOnly = Table.SelectRows(Typed, each Date.Year([SalesDate]) = 2016 and Date.Month([SalesDate]) = 1)
+				in
+				    JanuaryOnly
+

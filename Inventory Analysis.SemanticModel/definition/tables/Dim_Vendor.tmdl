@@ -1,0 +1,36 @@
+/// Vendor dimension. Built from the price list and the invoice header file; VendorName is trimmed because the source pads it with trailing spaces.
+table Dim_Vendor
+	lineageTag: 275c50ee-f6be-4d22-a1a6-62be15e4de12
+
+	column VendorNumber
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 9f50362f-2dd0-4cf0-aaf8-39dc3de270bf
+		summarizeBy: none
+		sourceColumn: VendorNumber
+
+	column 'Vendor Name'
+		dataType: string
+		lineageTag: 48c759c7-d8ba-48d1-86ce-e001b965e2ca
+		summarizeBy: none
+		sourceColumn: VendorName
+
+	partition Dim_Vendor = m
+		mode: import
+		source =
+				let
+				    PriceSrc = Csv.Document(File.Contents(SourceFolder & "\2017PurchasePricesDec.csv"), [Delimiter=",", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.Csv]),
+				    PriceHdr = Table.PromoteHeaders(PriceSrc, [PromoteAllScalars=true]),
+				    PriceSel = Table.SelectColumns(PriceHdr, {"VendorNumber", "VendorName"}),
+				    InvSrc = Csv.Document(File.Contents(SourceFolder & "\InvoicePurchases12312016.csv"), [Delimiter=",", Columns=10, Encoding=1252, QuoteStyle=QuoteStyle.Csv]),
+				    InvHdr = Table.PromoteHeaders(InvSrc, [PromoteAllScalars=true]),
+				    InvSel = Table.SelectColumns(InvHdr, {"VendorNumber", "VendorName"}),
+				    Combined = Table.Combine({PriceSel, InvSel}),
+				    Typed = Table.TransformColumnTypes(Combined, {{"VendorNumber", Int64.Type}, {"VendorName", type text}}),
+				    Trimmed = Table.TransformColumns(Typed, {{"VendorName", Text.Trim, type text}}),
+				    Dedup = Table.Distinct(Trimmed, {"VendorNumber"})
+				in
+				    Dedup
+

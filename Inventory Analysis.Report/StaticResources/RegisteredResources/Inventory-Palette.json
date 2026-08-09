@@ -1,0 +1,28 @@
+{
+  "name": "Inventory-Palette.json",
+  "dataColors": [
+    "#329D9C",
+    "#205072",
+    "#56C596",
+    "#7BE495",
+    "#CFF4D2",
+    "#2A7C8C",
+    "#4AAE7A",
+    "#8FD9C4",
+    "#1A3F5C",
+    "#A8E6C0",
+    "#3E7CA6",
+    "#6BC9B0"
+  ],
+  "foreground": "#252423",
+  "foregroundNeutralSecondary": "#5C6670",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F4F5F7",
+  "tableAccent": "#329D9C",
+  "good": "#00B53F",
+  "bad": "#D64550",
+  "neutral": "#8A8580",
+  "maximum": "#205072",
+  "center": "#56C596",
+  "minimum": "#CFF4D2"
+}

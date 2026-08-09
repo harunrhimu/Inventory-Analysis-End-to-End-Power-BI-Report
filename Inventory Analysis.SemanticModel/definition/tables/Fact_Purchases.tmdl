@@ -1,0 +1,118 @@
+/// Line-level purchase fact (~2.37M rows). ReceivingDate is the active date relationship because receiving is the inventory-relevant event; InvoiceDate is wired inactive for spend-timing analysis.
+table Fact_Purchases
+	lineageTag: 71ceaeca-7179-4106-8ab1-0241698b2eca
+
+	column InventoryId
+		dataType: string
+		isHidden
+		lineageTag: 371a0bc7-eb01-4ac2-a719-faa7ff458cc1
+		summarizeBy: none
+		sourceColumn: InventoryId
+
+	column Store
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c847e7c1-d458-493f-a5ef-20c396b3100c
+		summarizeBy: none
+		sourceColumn: Store
+
+	column Brand
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b4dc9c57-f10b-4940-a203-c5b860d494b7
+		summarizeBy: none
+		sourceColumn: Brand
+
+	column VendorNumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1dee4365-90e9-4137-916d-e448d1172d8a
+		summarizeBy: none
+		sourceColumn: VendorNumber
+
+	column PONumber
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b0b140bc-206f-4e7e-a251-645e270d8c47
+		summarizeBy: none
+		sourceColumn: PONumber
+
+	column PODate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 7e9409de-7670-494a-a91e-0c9d68ef1c4e
+		summarizeBy: none
+		sourceColumn: PODate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ReceivingDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 8f73018a-bb45-4801-b52c-5fae76f789c7
+		summarizeBy: none
+		sourceColumn: ReceivingDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column InvoiceDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 81df266e-146c-4fdf-9536-666aa09e1884
+		summarizeBy: none
+		sourceColumn: InvoiceDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PayDate
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: bf5234a3-1042-4b18-a447-5d205bd2828e
+		summarizeBy: none
+		sourceColumn: PayDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PurchasePrice
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 95784ba5-d885-41b3-a474-e6e22e877d02
+		summarizeBy: none
+		sourceColumn: PurchasePrice
+
+	column Quantity
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 155d5945-6e65-45bc-af47-72ebeb7b09d0
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+	column Dollars
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: d1e5285d-a716-4956-aa90-c4f4f22d2444
+		summarizeBy: sum
+		sourceColumn: Dollars
+
+	partition Fact_Purchases = m
+		mode: import
+		source =
+				let
+				    Src = Csv.Document(File.Contents(SourceFolder & "\PurchasesFINAL12312016.csv"), [Delimiter=",", Columns=16, Encoding=1252, QuoteStyle=QuoteStyle.Csv]),
+				    Hdr = Table.PromoteHeaders(Src, [PromoteAllScalars=true]),
+				    Trimmed = Table.RemoveColumns(Hdr, {"Description", "Size", "VendorName", "Classification"}),
+				    Typed = Table.TransformColumnTypes(Trimmed, {{"InventoryId", type text}, {"Store", Int64.Type}, {"Brand", Int64.Type}, {"VendorNumber", Int64.Type}, {"PONumber", Int64.Type}, {"PODate", type date}, {"ReceivingDate", type date}, {"InvoiceDate", type date}, {"PayDate", type date}, {"PurchasePrice", type number}, {"Quantity", Int64.Type}, {"Dollars", type number}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,586 @@
+table _Measures
+	lineageTag: 8938b8e3-c2eb-4054-bad5-ab7ea0393827
+
+	/// JANUARY 2016 ONLY. The sales source is truncated at the Excel row ceiling; only January is complete. Label this as a single-month figure wherever it appears. There is no full-year revenue in this dataset.
+	measure 'Total Sales $' = SUM ( Fact_Sales[SalesDollars] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Sales & Margin
+		lineageTag: 5f4abda0-a61d-475d-9117-35c3a70d9966
+
+	/// JANUARY 2016 ONLY - see Total Sales $. For full-year movement use [Implied Units Depleted].
+	measure 'Units Sold' = SUM ( Fact_Sales[SalesQuantity] )
+		formatString: #,0
+		displayFolder: 1 Sales & Margin
+		lineageTag: b479d7de-ff87-408b-9ea9-2f53a03cdfae
+
+	/// FULL-YEAR cost of goods depleted, from the inventory identity: opening value + purchases received - closing value, summed at SKU-store grain. Complete data - it never touches the truncated sales file. This is the turnover numerator. Do NOT use it against January revenue; [COGS (Jan Actual)] exists for that.
+	measure COGS = SUM ( Fact_StockItem[ImpliedCOGS] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Sales & Margin
+		lineageTag: de52b3a3-b839-4884-890f-ca883b4f665a
+
+	/// JANUARY 2016 ONLY. January revenue less January cost - both sides of the ratio come from the same month.
+	measure 'Gross Profit' = [Total Sales $] - [COGS (Jan Actual)]
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Sales & Margin
+		lineageTag: 7a87c9ba-7a73-471d-905e-3a2d82b8aac8
+
+	/// JANUARY 2016 ONLY. Deliberately built on [COGS (Jan Actual)], never on the full-year [COGS] - pairing January revenue with twelve months of cost would understate margin by roughly an order of magnitude.
+	measure 'Gross Margin %' = DIVIDE ( [Gross Profit], [Total Sales $] )
+		formatString: 0.0%
+		displayFolder: 1 Sales & Margin
+		lineageTag: 92f18bb0-85b3-4371-8034-8fa2cac8774f
+
+	/// Volume-weighted average price actually achieved, as opposed to the list price on the product dimension.
+	measure 'Realised Sales Price' = DIVIDE ( [Total Sales $], [Units Sold] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 1 Sales & Margin
+		lineageTag: de30fdd3-e226-40f5-8147-1c925e5b173c
+
+	/// Dec-2017 list purchase price. Shown beside Realised Sales Price on the product profile.
+	measure 'Purchase Price' = AVERAGE ( Dim_Product[Purchase Price] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 1 Sales & Margin
+		lineageTag: d9d27ad6-2965-4d24-a861-ed40a2006156
+
+	measure 'Units Purchased' = SUM ( Fact_Purchases[Quantity] )
+		formatString: #,0
+		displayFolder: 2 Purchasing
+		lineageTag: 5747b3d5-ddde-4d86-a2e0-a6bfcb937e98
+
+	measure 'Total Purchases $' = SUM ( Fact_Purchases[Dollars] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2 Purchasing
+		lineageTag: 80ba996b-ccdd-4f50-be55-330271e9fc4a
+
+	measure 'Freight $' = SUM ( Fact_InvoiceHeader[Freight] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2 Purchasing
+		lineageTag: 8faef8bc-7224-4a30-a37b-294bafee0946
+
+	/// Freight as a share of invoiced spend. Freight only exists at invoice-header grain, so this cannot be split by product or store.
+	measure 'Freight % of Spend' = DIVIDE ( SUM ( Fact_InvoiceHeader[Freight] ), SUM ( Fact_InvoiceHeader[Dollars] ) )
+		formatString: 0.0%
+		displayFolder: 2 Purchasing
+		lineageTag: c2db8eb0-86f5-44e3-b436-723a3da837d5
+
+	/// Value of the 31-Dec-2016 closing snapshot. A point-in-time position, not a flow: it does not respond to a date slicer, because StockItem is deliberately not related to the Date dimension. Verified total: $79,704,851.
+	measure 'Ending Inventory Value' = SUM ( Fact_StockItem[EndInventoryValue] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 3 Inventory Position
+		lineageTag: 4caba115-241b-41d1-8f18-d5337fa61079
+
+	/// Value of the 1-Jan-2016 opening snapshot. Verified total: $68,148,632.
+	measure 'Beginning Inventory Value' = SUM ( Fact_StockItem[BegInventoryValue] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 3 Inventory Position
+		lineageTag: a79428e7-ddc2-454b-91d7-345f880d0b25
+
+	/// Mean of the opening and closing positions - the standard annual turnover denominator. The monthly-average version was retired with StockItemMonthly: monthly on-hand cannot be derived without monthly sales, and the sales file has only one month. Verified total: $73,926,741.
+	measure 'Average Inventory Value' = DIVIDE ( [Beginning Inventory Value] + [Ending Inventory Value], 2 )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 3 Inventory Position
+		lineageTag: 12d5ad89-d780-4036-9d4b-328332ecf191
+
+	/// Closing units on hand at 31-Dec-2016. Verified total: 4,885,776 units.
+	measure 'Total On Hand' = SUM ( Fact_StockItem[EndOnHand] )
+		formatString: #,0
+		displayFolder: 3 Inventory Position
+		lineageTag: a728ec02-cead-4b36-9a4b-63f9546dbe5c
+
+	/// Opening units on hand at 1-Jan-2016. Verified total: 4,219,275 units.
+	measure 'Beginning Units' = SUM ( Fact_StockItem[BegOnHand] )
+		formatString: #,0
+		displayFolder: 3 Inventory Position
+		lineageTag: 7f189109-5d12-4c2e-80e8-6503d8d411b5
+
+	/// Full-year COGS divided by average inventory value. This is a RATIO (times turned per period, e.g. 4.20x) - NOT a percentage. Do not let it drift back to a percent format string. HIGHER IS BETTER. Verified value: 4.20x.
+	measure 'Inventory Turnover' = DIVIDE ( [COGS], [Average Inventory Value] )
+		formatString: 0.00"x"
+		displayFolder: 4 Inventory Health
+		lineageTag: 0cb65e12-4833-4fe0-ba85-3707b99d188c
+
+	/// Closing units on hand divided by the full-year depletion run rate, expressed in days of cover. Annual basis (365 days), built on implied depletion rather than the one month of sales the file actually holds. LOWER IS BETTER (up to a point - a stockout also reads low). Verified value: 54.2 days.
+	measure 'Days of Supply' = DIVIDE ( [Total On Hand] * 365, [Implied Units Depleted] )
+		formatString: #,0.0
+		displayFolder: 4 Inventory Health
+		lineageTag: 4b072aa6-afb0-47dd-b16f-9f6263e51931
+
+	/// Units depleted as a share of everything that was available to move during 2016 (opening stock plus receipts). HIGHER IS BETTER.
+	measure 'Sell-Through %' = DIVIDE ( [Implied Units Depleted], [Beginning Units] + [Units Received] )
+		formatString: 0.0%
+		displayFolder: 4 Inventory Health
+		lineageTag: ba2957e8-cd9a-454a-b44f-7d442a7a4993
+
+	/// Closing value of stock that showed ZERO depletion across the whole of 2016 - held all year, never moved. A point-in-time figure at 31 Dec, not a trend: monthly dead stock is not derivable without monthly sales. LOWER IS BETTER.
+	measure 'Dead Stock Value' =
+			CALCULATE (
+			    SUM ( Fact_StockItem[EndInventoryValue] ),
+			    Fact_StockItem[IsDeadStock] = TRUE ()
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 5 Capital at Risk
+		lineageTag: bd31f6ff-01c5-45d8-ae32-16a3ae40d7cf
+
+	measure 'Dead Stock % of Inventory' = DIVIDE ( [Dead Stock Value], [Ending Inventory Value] )
+		formatString: 0.0%
+		displayFolder: 5 Capital at Risk
+		lineageTag: 365b6b4b-820d-451c-b335-20b538fc089b
+
+	/// Closing value of stock that did move during 2016 but still carries more than 180 days of cover at year end. LOWER IS BETTER.
+	measure 'Overstock Value' =
+			CALCULATE (
+			    SUM ( Fact_StockItem[EndInventoryValue] ),
+			    Fact_StockItem[IsOverstock] = TRUE ()
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 5 Capital at Risk
+		lineageTag: 6f9dabc2-0aa9-4ace-a6cd-2f18b500a60d
+
+	measure 'Overstock % of Inventory' = DIVIDE ( [Overstock Value], [Ending Inventory Value] )
+		formatString: 0.0%
+		displayFolder: 5 Capital at Risk
+		lineageTag: deff785c-d0f2-4658-a4f0-44e8977c717f
+
+	/// SKU-stores that ended 2016 at zero on hand despite having moved stock during the year - demand that outran replenishment. LOWER IS BETTER.
+	measure 'Stockout SKUs' =
+			CALCULATE (
+			    COUNTROWS ( Fact_StockItem ),
+			    Fact_StockItem[IsStockout] = TRUE ()
+			)
+		formatString: #,0
+		displayFolder: 5 Capital at Risk
+		lineageTag: 06eec691-2ceb-4c50-a503-b829ac71cb24
+
+	/// Dead stock plus overstock - the total inventory value not turning at an acceptable rate.
+	measure 'Capital at Risk' = [Dead Stock Value] + [Overstock Value]
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 5 Capital at Risk
+		lineageTag: b7f5f971-532b-44be-a217-fd45f6497c96
+
+	/// Alias of Ending Inventory Value, kept so existing visuals that bound to it keep working.
+	measure 'Stock Value' = [Ending Inventory Value]
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 5 Capital at Risk
+		lineageTag: a88f9cec-c758-4a44-b1a0-e833e659d2e1
+
+	/// SKU-stores carried at the 31-Dec-2016 close. Verified total: 276,389 SKU-stores - the union of everything seen in the opening snapshot, the closing snapshot and the purchase ledger, not just the closing snapshot.
+	measure 'SKU Count' = COUNTROWS ( Fact_StockItem )
+		formatString: #,0
+		displayFolder: 5 Capital at Risk
+		lineageTag: a0cd019f-a480-46c2-8dd0-cd7985b345bf
+
+	/// Store rank by full-year inventory turnover, best = 1. Ranks over [Store Name], NOT [City]: 7 cities hold more than one store, and ranking on City silently merged 12 stores into 5 rank slots. This is a whole-year figure - StockItem is not date-related, so it cannot be split by half-year.
+	measure 'Store Turnover Rank' =
+			IF (
+			    NOT ISBLANK ( [COGS] ),
+			    RANKX (
+			        ALLSELECTED ( Dim_Store[Store Name] ),
+			        [Inventory Turnover],
+			        ,
+			        DESC,
+			        DENSE
+			    )
+			)
+		formatString: 0
+		displayFolder: 6 Benchmark
+		lineageTag: fc095e18-8d7e-4f8e-af49-02ea2fbec1b6
+
+	/// Positive means the store climbed the purchase-spend ranking between the first and second half of 2016. Retargeted from turnover to purchasing: turnover is now a whole-year figure that cannot be halved, whereas purchases carry a real monthly grain.
+	measure 'Rank Shift H1 to H2' =
+			VAR RankH1 =
+			    CALCULATE ( [Store Purchase Rank], 'Dim_Date'[Half] = "H1" )
+			VAR RankH2 =
+			    CALCULATE ( [Store Purchase Rank], 'Dim_Date'[Half] = "H2" )
+			RETURN
+			    IF ( NOT ISBLANK ( RankH1 ) && NOT ISBLANK ( RankH2 ), RankH1 - RankH2 )
+		formatString: +0;-0;0
+		displayFolder: 6 Benchmark
+		lineageTag: 7e35d2db-8c37-4063-966c-bfc487747b83
+
+	/// Dynamic narrative for the scorecard callout. Derived rank shift, not a duplicate of any measure plotted on the slope graph.
+	measure 'Biggest Mover Text' =
+			VAR StoreRanks =
+			    ADDCOLUMNS (
+			        ALLSELECTED ( Dim_Store[Store Name] ),
+			        "@Shift", [Rank Shift H1 to H2],
+			        "@H1", CALCULATE ( [Store Purchase Rank], 'Dim_Date'[Half] = "H1" ),
+			        "@H2", CALCULATE ( [Store Purchase Rank], 'Dim_Date'[Half] = "H2" )
+			    )
+			VAR Valid =
+			    FILTER ( StoreRanks, NOT ISBLANK ( [@Shift] ) )
+			VAR TopMover =
+			    TOPN ( 1, Valid, [@Shift], DESC )
+			VAR MoverName =
+			    MAXX ( TopMover, Dim_Store[Store Name] )
+			VAR MoverH1 =
+			    MAXX ( TopMover, [@H1] )
+			VAR MoverH2 =
+			    MAXX ( TopMover, [@H2] )
+			VAR MoverShift =
+			    MAXX ( TopMover, [@Shift] )
+			RETURN
+			    IF (
+			        ISBLANK ( MoverName ),
+			        "No rank movement to report.",
+			        "Biggest mover: " & MoverName & " climbed from #" & MoverH1 & " to #"
+			            & MoverH2 & " on purchase spend between H1 and H2 2016 ("
+			            & FORMAT ( MoverShift, "+0;-0;0" ) & " places)."
+			    )
+		displayFolder: 6 Benchmark
+		lineageTag: bcd02437-ad7b-4f3a-8d47-f7d60d586e68
+
+	/// Dynamic page title for the drillthrough profile page.
+	measure 'Selected Product Title' =
+			VAR Sel =
+			    SELECTEDVALUE ( Dim_Product[Brand Name] )
+			RETURN
+			    IF ( ISBLANK ( Sel ), "Select a product to drill through", Sel & " - full inventory profile" )
+		displayFolder: 0 Report Chrome
+		lineageTag: 2134afc4-d6b7-4d93-b7d5-063ef2ecc1a8
+
+	/// Data-coverage disclosure for the report chrome. States plainly which facts are full-year and which are single-month, so a reader never has to guess which numbers are comparable. Place this on every page.
+	measure 'Report Date Range' =
+			VAR MinPur =
+			    CALCULATE ( MIN ( Fact_Purchases[ReceivingDate] ), REMOVEFILTERS () )
+			VAR MaxPur =
+			    CALCULATE ( MAX ( Fact_Purchases[ReceivingDate] ), REMOVEFILTERS () )
+			VAR MinSale =
+			    CALCULATE ( MIN ( Fact_Sales[SalesDate] ), REMOVEFILTERS () )
+			VAR MaxSale =
+			    CALCULATE ( MAX ( Fact_Sales[SalesDate] ), REMOVEFILTERS () )
+			RETURN
+			    "Inventory & purchasing: " & FORMAT ( MinPur, "d MMM yyyy" ) & " to "
+			        & FORMAT ( MaxPur, "d MMM yyyy" ) & " (complete)   |   Sales: "
+			        & FORMAT ( MinSale, "d MMM yyyy" ) & " to " & FORMAT ( MaxSale, "d MMM yyyy" )
+			        & " only - source file truncated at the Excel row limit"
+		displayFolder: 0 Report Chrome
+		lineageTag: df45bf9e-3111-4ef9-9cdf-c75774113f24
+
+	/// Prior month. Delegates to the Time Intelligence calculation group - no time-intelligence DAX lives here.
+	measure 'Total Sales $ PM' = CALCULATE ( [Total Sales $], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 7 Time Intelligence\Total Sales $
+		lineageTag: b6f4ddd3-c785-4bdf-9716-07fa8e99c175
+
+	/// Change vs prior month. Higher is better - card badge greens on positive.
+	measure 'Total Sales $ MoM Var' = CALCULATE ( [Total Sales $], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +\$#,0;-\$#,0;\$#,0
+		displayFolder: 7 Time Intelligence\Total Sales $
+		lineageTag: d3d7e345-5f4a-40f2-b47f-6d6f19236926
+
+	/// Arrow + percent badge text for the card reference label.
+	measure 'Total Sales $ MoM Var % Label' = CALCULATE ( [Total Sales $], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Total Sales $
+		lineageTag: b30472de-98d9-4c6a-8e7e-2fb2cadf483f
+
+	measure 'Units Sold PM' = CALCULATE ( [Units Sold], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: #,0
+		displayFolder: 7 Time Intelligence\Units Sold
+		lineageTag: 4ce8e365-0c6f-4244-9a79-53343e151ef0
+
+	/// Higher is better.
+	measure 'Units Sold MoM Var' = CALCULATE ( [Units Sold], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +#,0;-#,0;#,0
+		displayFolder: 7 Time Intelligence\Units Sold
+		lineageTag: 297e6984-fa0a-462f-939d-5bcf4061d9d5
+
+	measure 'Units Sold MoM Var % Label' = CALCULATE ( [Units Sold], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Units Sold
+		lineageTag: a42adb11-a547-46c7-acc4-0685693d118c
+
+	measure 'Gross Profit PM' = CALCULATE ( [Gross Profit], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 7 Time Intelligence\Gross Profit
+		lineageTag: 56ea5277-bb35-4222-a026-ba812b3c8470
+
+	/// Higher is better.
+	measure 'Gross Profit MoM Var' = CALCULATE ( [Gross Profit], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +\$#,0;-\$#,0;\$#,0
+		displayFolder: 7 Time Intelligence\Gross Profit
+		lineageTag: 82848123-f1a6-47cc-8a14-a39e7ef2bb79
+
+	measure 'Gross Profit MoM Var % Label' = CALCULATE ( [Gross Profit], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Gross Profit
+		lineageTag: 639bd734-d070-4082-bbdf-4c1941ffb840
+
+	measure 'Gross Margin % PM' = CALCULATE ( [Gross Margin %], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: 0.0%
+		displayFolder: 7 Time Intelligence\Gross Margin %
+		lineageTag: 0a289078-ec89-4521-98af-ca0f1bcb03a9
+
+	/// RATIO MEASURE: this is a percentage-POINT delta, not a percent change. The card reference label must be titled 'MoM Var (pp)'. Higher is better.
+	measure 'Gross Margin % MoM Var' = CALCULATE ( [Gross Margin %], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 7 Time Intelligence\Gross Margin %
+		lineageTag: 70523780-d39c-4d3c-9097-f558e3790c2c
+
+	measure 'Gross Margin % MoM Var % Label' = CALCULATE ( [Gross Margin %], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Gross Margin %
+		lineageTag: f138968d-d650-4bbc-ab96-7d1ae6907d29
+
+	measure 'Total Purchases $ PM' = CALCULATE ( [Total Purchases $], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 7 Time Intelligence\Total Purchases $
+		lineageTag: 509fc082-d45c-495b-ab93-7ead799efc0a
+
+	/// NEUTRAL polarity - buying more is neither good nor bad on its own. Card badge stays grey, no green/red claim.
+	measure 'Total Purchases $ MoM Var' = CALCULATE ( [Total Purchases $], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +\$#,0;-\$#,0;\$#,0
+		displayFolder: 7 Time Intelligence\Total Purchases $
+		lineageTag: 4906e200-1af9-4be1-8b55-ba3ff554a232
+
+	measure 'Total Purchases $ MoM Var % Label' = CALCULATE ( [Total Purchases $], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Total Purchases $
+		lineageTag: 562dece5-46d8-4b4c-89f3-4ad86b208c98
+
+	measure 'Units Purchased PM' = CALCULATE ( [Units Purchased], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: #,0
+		displayFolder: 7 Time Intelligence\Units Purchased
+		lineageTag: 1f2a98af-cd24-4ecb-a5ff-182292446638
+
+	/// NEUTRAL polarity.
+	measure 'Units Purchased MoM Var' = CALCULATE ( [Units Purchased], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +#,0;-#,0;#,0
+		displayFolder: 7 Time Intelligence\Units Purchased
+		lineageTag: 187dfbdf-e4a0-43cb-8d1b-c9155b10607f
+
+	measure 'Units Purchased MoM Var % Label' = CALCULATE ( [Units Purchased], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Units Purchased
+		lineageTag: b330c76e-e58f-4cb6-ad25-471b65cf046b
+
+	measure 'COGS PM' = CALCULATE ( [COGS], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 7 Time Intelligence\COGS
+		lineageTag: ad7c026e-430d-400d-bd2f-9d1afb71ad83
+
+	/// NEUTRAL polarity - COGS rises with sales volume, so direction alone carries no verdict.
+	measure 'COGS MoM Var' = CALCULATE ( [COGS], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +\$#,0;-\$#,0;\$#,0
+		displayFolder: 7 Time Intelligence\COGS
+		lineageTag: 4a8d98d4-ea1a-4e01-ba76-000bd9593829
+
+	measure 'COGS MoM Var % Label' = CALCULATE ( [COGS], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\COGS
+		lineageTag: 1a7c1220-d993-44bb-bc02-91157741b3bb
+
+	measure 'Freight % of Spend PM' = CALCULATE ( [Freight % of Spend], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: 0.0%
+		displayFolder: 7 Time Intelligence\Freight % of Spend
+		lineageTag: d4a20b5d-3001-48fa-8c1d-efffd2e80530
+
+	/// RATIO MEASURE: percentage-POINT delta. Card label must read 'MoM Var (pp)'. LOWER IS BETTER - the card badge polarity is INVERTED: a rising freight share greens nothing, it reds.
+	measure 'Freight % of Spend MoM Var' = CALCULATE ( [Freight % of Spend], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 7 Time Intelligence\Freight % of Spend
+		lineageTag: 9ab44485-f17e-4a6e-9046-d46f61f0934d
+
+	measure 'Freight % of Spend MoM Var % Label' = CALCULATE ( [Freight % of Spend], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Freight % of Spend
+		lineageTag: 723e6069-00c3-4658-b4b5-46e067abeded
+
+	measure 'Ending Inventory Value PM' = CALCULATE ( [Ending Inventory Value], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 7 Time Intelligence\Ending Inventory Value
+		lineageTag: e0e1091a-6907-45ab-a3b0-0c522b57cf76
+
+	/// NEUTRAL polarity - more inventory is neither good nor bad on its own. Badge stays grey.
+	measure 'Ending Inventory Value MoM Var' = CALCULATE ( [Ending Inventory Value], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +\$#,0;-\$#,0;\$#,0
+		displayFolder: 7 Time Intelligence\Ending Inventory Value
+		lineageTag: c991d1cc-38ae-4d4b-8e13-1e1826b36c0c
+
+	measure 'Ending Inventory Value MoM Var % Label' = CALCULATE ( [Ending Inventory Value], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Ending Inventory Value
+		lineageTag: 81a719c9-bf43-4e97-a299-4198ae8f5a41
+
+	measure 'Inventory Turnover PM' = CALCULATE ( [Inventory Turnover], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: #,0.00
+		displayFolder: 7 Time Intelligence\Inventory Turnover
+		lineageTag: 4026898e-e2d9-4b49-b4ee-2ab5d83c6b79
+
+	/// HIGHER IS BETTER - badge greens on positive.
+	measure 'Inventory Turnover MoM Var' = CALCULATE ( [Inventory Turnover], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +#,0.00;-#,0.00;#,0.00
+		displayFolder: 7 Time Intelligence\Inventory Turnover
+		lineageTag: 2c378aca-056f-4545-906d-3e6d67fc2dc7
+
+	measure 'Inventory Turnover MoM Var % Label' = CALCULATE ( [Inventory Turnover], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Inventory Turnover
+		lineageTag: 3dbc3f6c-20bc-411b-bd0e-e6f710871a23
+
+	measure 'Days of Supply PM' = CALCULATE ( [Days of Supply], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: #,0.0
+		displayFolder: 7 Time Intelligence\Days of Supply
+		lineageTag: 7e98fc07-746a-49f5-9b8e-395999e1d597
+
+	/// LOWER IS BETTER - badge polarity INVERTED. A rising days-of-supply means capital is sitting longer, so it must render RED.
+	measure 'Days of Supply MoM Var' = CALCULATE ( [Days of Supply], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +#,0.0;-#,0.0;#,0.0
+		displayFolder: 7 Time Intelligence\Days of Supply
+		lineageTag: 9afb2b25-3e4e-41b5-b352-02aa8e9ee123
+
+	measure 'Days of Supply MoM Var % Label' = CALCULATE ( [Days of Supply], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Days of Supply
+		lineageTag: 879c1703-7e45-4f36-8eba-cb36b40e89eb
+
+	measure 'Sell-Through % PM' = CALCULATE ( [Sell-Through %], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: 0.0%
+		displayFolder: 7 Time Intelligence\Sell-Through %
+		lineageTag: 3615c59e-a642-45fb-b327-af6008daf860
+
+	/// RATIO: percentage-POINT delta - label the card 'MoM Var (pp)'. HIGHER IS BETTER.
+	measure 'Sell-Through % MoM Var' = CALCULATE ( [Sell-Through %], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 7 Time Intelligence\Sell-Through %
+		lineageTag: e86cb197-620d-4290-8c6a-9e6f0afcf91c
+
+	measure 'Sell-Through % MoM Var % Label' = CALCULATE ( [Sell-Through %], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Sell-Through %
+		lineageTag: a2f04941-4be2-494c-b9fe-57527667cbdc
+
+	measure 'Dead Stock Value PM' = CALCULATE ( [Dead Stock Value], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 7 Time Intelligence\Dead Stock Value
+		lineageTag: 4bfb7d72-d1f0-42a2-94e8-1d47985094b5
+
+	/// LOWER IS BETTER - badge polarity INVERTED. Rising dead stock renders RED.
+	measure 'Dead Stock Value MoM Var' = CALCULATE ( [Dead Stock Value], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +\$#,0;-\$#,0;\$#,0
+		displayFolder: 7 Time Intelligence\Dead Stock Value
+		lineageTag: 18d8bcc8-16ae-4788-b4d3-c557efa44841
+
+	measure 'Dead Stock Value MoM Var % Label' = CALCULATE ( [Dead Stock Value], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Dead Stock Value
+		lineageTag: b0cb4a97-a970-4f01-8a7b-a2d501d884d2
+
+	measure 'Overstock Value PM' = CALCULATE ( [Overstock Value], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 7 Time Intelligence\Overstock Value
+		lineageTag: 02dded5e-d619-41bc-84a0-d0958e4a305a
+
+	/// LOWER IS BETTER - badge polarity INVERTED.
+	measure 'Overstock Value MoM Var' = CALCULATE ( [Overstock Value], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +\$#,0;-\$#,0;\$#,0
+		displayFolder: 7 Time Intelligence\Overstock Value
+		lineageTag: ebb204a2-e46b-4ca2-981f-c52212960e36
+
+	measure 'Overstock Value MoM Var % Label' = CALCULATE ( [Overstock Value], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Overstock Value
+		lineageTag: 7729c2eb-29de-4c86-acc9-6aff1a9a2bfc
+
+	measure 'Stockout SKUs PM' = CALCULATE ( [Stockout SKUs], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: #,0
+		displayFolder: 7 Time Intelligence\Stockout SKUs
+		lineageTag: 1aba10e8-67a2-44d8-af86-3eaf8bb9270e
+
+	/// LOWER IS BETTER - badge polarity INVERTED.
+	measure 'Stockout SKUs MoM Var' = CALCULATE ( [Stockout SKUs], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +#,0;-#,0;#,0
+		displayFolder: 7 Time Intelligence\Stockout SKUs
+		lineageTag: 77df3d9d-6d43-4530-8a7f-449dfb97663d
+
+	measure 'Stockout SKUs MoM Var % Label' = CALCULATE ( [Stockout SKUs], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Stockout SKUs
+		lineageTag: c715725d-0505-4888-a991-81941f96294e
+
+	measure 'Capital at Risk PM' = CALCULATE ( [Capital at Risk], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 7 Time Intelligence\Capital at Risk
+		lineageTag: 6f1d3db1-ba7a-4bef-8dd7-f145ecbee7c5
+
+	/// LOWER IS BETTER - badge polarity INVERTED.
+	measure 'Capital at Risk MoM Var' = CALCULATE ( [Capital at Risk], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +\$#,0;-\$#,0;\$#,0
+		displayFolder: 7 Time Intelligence\Capital at Risk
+		lineageTag: 09d6348c-eee0-4dcc-b2bb-68a49d8820f0
+
+	measure 'Capital at Risk MoM Var % Label' = CALCULATE ( [Capital at Risk], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Capital at Risk
+		lineageTag: 033bd3f0-e787-44c6-9eff-b2c3ec531783
+
+	measure 'Total On Hand PM' = CALCULATE ( [Total On Hand], 'Time Intelligence'[Comparison] = "PM" )
+		formatString: #,0
+		displayFolder: 7 Time Intelligence\Total On Hand
+		lineageTag: 6d7c7f2a-c101-4004-9333-0e5682d2bf7e
+
+	/// NEUTRAL polarity.
+	measure 'Total On Hand MoM Var' = CALCULATE ( [Total On Hand], 'Time Intelligence'[Comparison] = "MoM Var" )
+		formatString: +#,0;-#,0;#,0
+		displayFolder: 7 Time Intelligence\Total On Hand
+		lineageTag: a8d1a5a4-0535-41b8-aa94-e464e3338445
+
+	measure 'Total On Hand MoM Var % Label' = CALCULATE ( [Total On Hand], 'Time Intelligence'[Comparison] = "MoM Var % Label" )
+		displayFolder: 7 Time Intelligence\Total On Hand
+		lineageTag: 923b8b31-ded6-43a6-86c6-2b4d586edd0d
+
+	/// JANUARY-ONLY cost of goods sold, matched to January revenue so margin is a like-for-like ratio. Uses the Dec-2017 list purchase price applied to 2016 sales - an approximation, because no 2016 cost file exists.
+	measure 'COGS (Jan Actual)' = SUMX ( Fact_Sales, Fact_Sales[SalesQuantity] * RELATED ( Dim_Product[Purchase Price] ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1 Sales & Margin
+		lineageTag: 4d9a1c73-8e26-4b05-91af-6c3e70d2b849
+
+	/// Units received into stock during 2016, from the complete purchases file. Verified total: 33,584,377 units.
+	measure 'Units Received' = SUM ( Fact_StockItem[UnitsPurchased] )
+		formatString: #,0
+		displayFolder: 3 Inventory Position
+		lineageTag: 6a2f81c4-93de-4b07-a5e1-70c9d2836fb5
+
+	/// FULL-YEAR units that left the shelf, from the inventory identity: opening + received - closing. Complete data. This is DEPLETION, not units sold - it absorbs shrinkage, wastage and adjustments alongside genuine sales. It is the honest full-year movement measure for this dataset, and the numerator behind Days of Supply and Sell-Through %. Verified total: 32,917,876 units.
+	measure 'Implied Units Depleted' = SUM ( Fact_StockItem[ImpliedUnitsDepleted] )
+		formatString: #,0
+		displayFolder: 3 Inventory Position
+		lineageTag: 8d43e0b6-15ca-4f92-83b7-27e0a1594c3d
+
+	/// Store rank by purchase spend, best = 1. Built on Purchases, which IS date-related and complete for all twelve months - so unlike the turnover rank this one can be sliced by half-year, which is what the H1-vs-H2 slope graph needs.
+	measure 'Store Purchase Rank' =
+			IF (
+			    NOT ISBLANK ( [Total Purchases $] ),
+			    RANKX (
+			        ALLSELECTED ( Dim_Store[Store Name] ),
+			        [Total Purchases $],
+			        ,
+			        DESC,
+			        DENSE
+			    )
+			)
+		formatString: 0
+		displayFolder: 6 Benchmark
+		lineageTag: b71c5d02-4e93-4a18-8fd6-3c0a7e916b24
+
+	/// Average days from raising the purchase order to receiving the goods. Complete data - all 2.37M purchase lines carry both dates. Verified value: 7.6 days. LOWER IS BETTER.
+	measure 'Avg Order Lead Time' =
+			AVERAGEX (
+			    Fact_Purchases,
+			    DATEDIFF ( Fact_Purchases[PODate], Fact_Purchases[ReceivingDate], DAY )
+			)
+		formatString: #,0.0
+		displayFolder: 2 Purchasing
+		lineageTag: c48f2016-9b3d-4e57-a01c-8fd5b27e6493
+
+	/// Average days from raising the purchase order to paying the vendor - the working-capital counterweight to days of supply. Verified value: 52.2 days. HIGHER IS BETTER for cash, within agreed terms.
+	measure 'Avg Days to Pay' =
+			AVERAGEX (
+			    Fact_Purchases,
+			    DATEDIFF ( Fact_Purchases[PODate], Fact_Purchases[PayDate], DAY )
+			)
+		formatString: #,0.0
+		displayFolder: 2 Purchasing
+		lineageTag: e35a7b98-2c14-4f60-b8d9-1a67c4530fe2
+
+	column Column
+		isHidden
+		formatString: 0
+		lineageTag: 4b96c6c0-ced3-4b46-a85a-08fc28361b97
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 523483b1203f41359ef85058915631a5
+

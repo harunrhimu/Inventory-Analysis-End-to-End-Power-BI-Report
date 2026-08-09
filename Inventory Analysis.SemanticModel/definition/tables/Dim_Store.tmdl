@@ -1,0 +1,40 @@
+/// Store dimension (79 stores) derived from the inventory snapshot. NOTE: City is NOT unique per store - 7 cities hold more than one store (HORNSEY and MOUNTMEND have 4 each, EANVERNESS 3). Group or rank on [Store Name], never on [City], or those stores silently merge.
+table Dim_Store
+	lineageTag: 91d9c246-330f-4fbe-b3d8-c536694ad364
+
+	column Store
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 76fc1cca-b952-4fe5-8cdf-b19e09e7f283
+		summarizeBy: none
+		sourceColumn: Store
+
+	/// City the store sits in. Not unique - see the table description. Use for regional grouping only.
+	column City
+		dataType: string
+		lineageTag: 7d1d25cd-aad7-458c-bb65-ce9d9733ae6a
+		summarizeBy: none
+		sourceColumn: City
+
+	/// Unique, readable store label - "HORNSEY #3". This is the correct grain for any store-level ranking or comparison; City alone merges the 12 stores that share a city with another.
+	column 'Store Name'
+		dataType: string
+		lineageTag: 2f8b60e4-71ad-4c39-bb05-9e3417a2d6f1
+		summarizeBy: none
+		sourceColumn: StoreName
+		sortByColumn: Store
+
+	partition Dim_Store = m
+		mode: import
+		source =
+				let
+				    Src = InventorySource,
+				    Sel = Table.SelectColumns(Src, {"Store", "City"}),
+				    Dedup = Table.Distinct(Sel, {"Store"}),
+				    Sorted = Table.Sort(Dedup, {{"Store", Order.Ascending}}),
+				    Labelled = Table.AddColumn(Sorted, "StoreName", each [City] & " #" & Text.From([Store]), type text)
+				in
+				    Labelled
+

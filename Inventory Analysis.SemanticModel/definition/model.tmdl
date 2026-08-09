@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["SourceFolder","InventorySource","Dim_Date","Dim_Product","Dim_Vendor","Dim_Store","Fact_Sales","Fact_Purchases","Fact_InvoiceHeader","Fact_Inventory","Fact_StockItem"]
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+ref table Dim_Date
+ref table Dim_Product
+ref table Dim_Vendor
+ref table Dim_Store
+ref table Fact_Sales
+ref table Fact_Purchases
+ref table Fact_InvoiceHeader
+ref table Fact_Inventory
+ref table Fact_StockItem
+ref table _Measures
+ref table 'Time Intelligence'
+
+ref cultureInfo en-US
+

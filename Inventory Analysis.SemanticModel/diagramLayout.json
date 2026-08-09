@@ -1,0 +1,165 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 2.514041486174885
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1479.752816769626,
+            "y": 602.842780522734
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "8938b8e3-c2eb-4054-bad5-ab7ea0393827",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1130.711206684229,
+            "y": 58.651995982206785
+          },
+          "nodeIndex": "Dim_Date",
+          "nodeLineageTag": "820e034d-8356-4e67-8c42-e36512e57fd3",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 11.032356964289292,
+            "y": 772.54036627790015
+          },
+          "nodeIndex": "Fact_Inventory",
+          "nodeLineageTag": "7cca7635-e527-4971-bd6d-eecbe4ebfa9b",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 779.39812108418471,
+            "y": 773.21926464249975
+          },
+          "nodeIndex": "Fact_InvoiceHeader",
+          "nodeLineageTag": "8ffd5e91-e35d-4ca1-b98e-1291158d4f12",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 40.224663778798174,
+            "y": 76.853455368216771
+          },
+          "nodeIndex": "Dim_Product",
+          "nodeLineageTag": "605c2a1a-5ed8-4806-bb44-ba1edd54f2e0",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1037.5222681577213,
+            "y": 762.70789007893654
+          },
+          "nodeIndex": "Fact_Purchases",
+          "nodeLineageTag": "71ceaeca-7179-4106-8ab1-0241698b2eca",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 520.77541600745917,
+            "y": 779.76044334595292
+          },
+          "nodeIndex": "Fact_Sales",
+          "nodeLineageTag": "a4e7f86f-ae82-405d-a4a4-444823e78954",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 261.6736398378543,
+            "y": 771.81073625568979
+          },
+          "nodeIndex": "Fact_StockItem",
+          "nodeLineageTag": "aee7bd1a-7a67-4057-9692-b0813aef748b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 341.04450533086339,
+            "y": 81.566306369445556
+          },
+          "nodeIndex": "Dim_Store",
+          "nodeLineageTag": "91d9c246-330f-4fbe-b3d8-c536694ad364",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 689.91948632978585,
+            "y": 77.286850004824885
+          },
+          "nodeIndex": "Dim_Vendor",
+          "nodeLineageTag": "275c50ee-f6be-4d22-a1a6-62be15e4de12",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1585.4500130369447,
+            "y": 620.39345296513761
+          },
+          "nodeIndex": "Time Intelligence",
+          "nodeLineageTag": "3ddf673a-b03d-404b-ad3f-f0d94d35b6e1",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 79.553182037699813,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}
